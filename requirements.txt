@@ -1,0 +1,10 @@
+pandas
+numpy
+torch
+scikit-learn
+matplotlib
+seaborn
+transformers
+openpyxl
+safetensors
+gdown

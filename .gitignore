@@ -1,0 +1,26 @@
+
+# Ambientes virtuais
+.venv/
+venv/
+
+# Arquivos Python
+__pycache__/
+*.py[cod]
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Dados originais e processados
+data/raw/
+data/processed/
+
+# Modelo treinado
+models/
+
+# Variáveis de ambiente
+.env
+
+# Arquivos temporários
+*.log
+.DS_Store
+Thumbs.db
