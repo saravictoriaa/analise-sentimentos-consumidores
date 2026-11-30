@@ -1,20 +1,28 @@
 # Análise de Sentimentos e Satisfação dos Consumidores
 
-**Desenvolvimento de uma rede neural baseada em Transformers para classificação de avaliações de consumidores.**
+Desenvolvimento de um classificador de sentimentos baseado em Transformers, utilizando o modelo BERTimbau para identificar avaliações de consumidores em português brasileiro nas categorias **Negativo, Neutro e Positivo**.
 
 ## 1. Sobre o projeto
 
-Projeto acadêmico desenvolvido para a unidade curricular Fundamentos de Ciência de Dados, do curso de Análise e Desenvolvimento de Sistemas.
+O crescimento do comércio eletrônico ampliou significativamente o volume de avaliações publicadas por consumidores sobre produtos e experiências de compra. Esses comentários representam uma fonte de informações sobre a satisfação dos clientes, mas seu grande volume dificulta a análise manual e a identificação de padrões.
 
-O trabalho apresenta o desenvolvimento de um modelo de classificação de sentimentos utilizando Processamento de Linguagem Natural (PLN) e redes neurais profundas. A solução utiliza o BERTimbau Base, modelo pré-treinado para o português brasileiro, ajustado para classificar avaliações de consumidores em três categorias: negativas, neutras e positivas.
+Este projeto propõe o desenvolvimento de um classificador automático de sentimentos utilizando Processamento de Linguagem Natural (PLN) e redes neurais baseadas na arquitetura Transformers.
+
+Para isso, foi utilizado o BERTimbau Base, modelo pré-treinado para o português brasileiro, ajustado por meio de *fine-tuning* com avaliações da base pública B2W-Reviews01.
 
 ## 2. Objetivo
 
-Desenvolver e avaliar um modelo baseado na arquitetura Transformer capaz de classificar comentários de consumidores brasileiros, utilizando avaliações textuais da base pública B2W-Reviews01.
+Desenvolver e avaliar um modelo de classificação de sentimentos capaz de analisar comentários de consumidores e classificá-los em três categorias:
 
-## 3. Estrutura do projeto
+- **Negativo:** avaliações associadas a experiências ou opiniões desfavoráveis.
+- **Neutro:** avaliações associadas a opiniões intermediárias.
+- **Positivo:** avaliações associadas a experiências ou opiniões favoráveis.
 
-A organização dos arquivos no repositório é apresentada a seguir:
+O projeto também contempla a preparação dos dados, o treinamento do modelo, a avaliação de desempenho e a disponibilização de uma rotina para classificar novos comentários.
+
+## 3. Estrutura do repositório
+
+O projeto está organizado da seguinte maneira:
 
 ```text
 analise-sentimentos-consumidores/
@@ -39,373 +47,346 @@ analise-sentimentos-consumidores/
 └── README.md
 ```
 
-**Descrição dos diretórios e arquivos:**
+**Organização dos principais diretórios:**
 
-- `notebooks/`: notebooks utilizados no desenvolvimento, treinamento, avaliação e demonstração.
-- `src/`: código Python para utilização local do modelo.
-- `results/`: gráficos, métricas e relatórios gerados durante os experimentos.
-- `requirements.txt`: bibliotecas necessárias à execução local.
+- `notebooks/`: contém o notebook de desenvolvimento e treinamento e o notebook de demonstração de inferência.
+- `src/`: contém o script Python para execução local do classificador.
+- `results/`: armazena os gráficos, as métricas e os relatórios gerados durante os experimentos.
+- `requirements.txt`: registra as dependências utilizadas no projeto.
+- `.gitignore`: define os arquivos e diretórios que não devem ser enviados ao GitHub.
 
-A base original e os arquivos do modelo treinado não são armazenados diretamente no GitHub. Eles são obtidos por meio de suas respectivas fontes e links disponibilizados neste documento.
+**Arquivos externos ao repositório:**
 
-## 4. Tecnologias utilizadas
+A base de dados original e os arquivos do modelo treinado são mantidos fora do GitHub. A base é disponibilizada por sua fonte pública e pelo link de acesso utilizado no projeto. Os pesos do modelo são disponibilizados pelo Google Drive.
 
-- Python 3.14.3 no ambiente local.
-- PyTorch.
-- Hugging Face Transformers.
-- BERTimbau Base.
-- Pandas e NumPy.
-- Scikit-learn.
-- Matplotlib e Seaborn.
-- Google Colab.
-- Visual Studio Code.
-- Git e GitHub.
+Essa organização evita versionar arquivos de grande porte, especialmente o `model.safetensors`, que possui aproximadamente 436 MB.
 
-O treinamento foi realizado no Google Colab, utilizando uma GPU NVIDIA Tesla T4. A organização do código e a documentação foram realizadas no Visual Studio Code.
+## 4. Tecnologias e ferramentas utilizadas
+
+| Tecnologia ou ferramenta | Aplicação no projeto |
+|---|---|
+| Python | Linguagem principal de desenvolvimento |
+| PyTorch | Implementação e treinamento da rede neural |
+| Hugging Face Transformers | Carregamento e ajuste fino do BERTimbau |
+| BERTimbau Base | Modelo de linguagem pré-treinado em português brasileiro |
+| Pandas | Leitura, inspeção e preparação dos dados |
+| Scikit-learn | Divisão dos dados e cálculo das métricas |
+| Matplotlib | Geração dos gráficos de análise |
+| Google Colab | Execução do treinamento em ambiente com GPU |
+| Google Drive | Armazenamento da base e do modelo treinado |
+| Visual Studio Code | Desenvolvimento e execução local |
+| Git e GitHub | Versionamento e disponibilização do código |
 
 ## 5. Base de dados
 
-Foi utilizada a base pública **B2W-Reviews01**, composta por mais de 130 mil avaliações de produtos comercializados na Americanas.com, coletadas entre janeiro e maio de 2018.
+Foi utilizada a base pública **B2W-Reviews01**, composta por avaliações de produtos comercializados na Americanas.com, coletadas entre janeiro e maio de 2018.
 
-**Fonte:** [B2W-Reviews01 — Repositório público](https://github.com/b2w-digital/b2w-reviews01)
+A base original contém 132.373 registros. Para o experimento, foram utilizados dois campos:
 
-**Arquivo:** `B2W-Reviews01.csv`
+- `review_text`: texto do comentário publicado pelo consumidor.
+- `overall_rating`: nota atribuída ao produto, de uma a cinco estrelas.
 
-**Licença:** Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0).
+O arquivo utilizado no desenvolvimento foi disponibilizado no formato XLSX, com a planilha `B2W-Reviews01`.
 
-Para o desenvolvimento foram utilizados os seguintes campos:
+**Acesso à base:**
 
-| Campo | Descrição |
-|---|---|
-| `review_text` | Comentário escrito pelo consumidor. |
-| `overall_rating` | Nota atribuída ao produto, de 1 a 5 estrelas. |
+- Fonte do conjunto de dados: https://github.com/americanas-tech/b2w-reviews01
+- Arquivo XLSX utilizado no experimento: [https://docs.google.com/spreadsheets/d/1CW8pk9vmMX_H6Zq0zF6XEaqQRZXFJL6F/edit?usp=sharing&ouid=102359058291878342111&rtpof=true&sd=true]
 
-As notas foram convertidas em três categorias:
+### 5.1 Preparação dos dados
 
-| Notas | Classificação | Código |
-|---|---|---:|
+O processamento contemplou as seguintes etapas:
+
+1. Leitura dos campos necessários à classificação.
+2. Identificação e remoção de comentários vazios.
+3. Identificação de registros duplicados.
+4. Remoção de registros pertencentes a grupos com classificações divergentes.
+5. Construção dos rótulos de sentimento a partir das notas.
+6. Balanceamento das classes por subamostragem aleatória.
+7. Divisão estratificada em conjuntos de treinamento, validação e teste.
+
+Após a limpeza, foram mantidas 126.675 avaliações.
+
+### 5.2 Construção dos rótulos
+
+Como a base original apresenta notas, mas não possui classificação textual de sentimentos, foram estabelecidos os seguintes critérios:
+
+| Nota | Sentimento | Rótulo |
+|---|---|---|
 | 1 e 2 estrelas | Negativo | 0 |
 | 3 estrelas | Neutro | 1 |
 | 4 e 5 estrelas | Positivo | 2 |
 
-Os rótulos representam uma aproximação do sentimento baseada na nota atribuída pelo consumidor, não uma anotação manual do conteúdo textual.
+Essa classificação é indireta, pois a nota atribuída ao produto pode não representar integralmente o sentimento expresso no comentário.
 
-## 6. Reprodução completa do projeto
+### 5.3 Distribuição das classes
 
-O desenvolvimento completo pode ser reproduzido pelo notebook:
+Após a limpeza, a distribuição original apresentou predominância de avaliações positivas.
 
-**`TDE_Analise_Sentimentos.ipynb`**
-
-[![Abrir no Google Colab](https://colab.research.google.com/assets/colab-badge.svg)](URL_NOTEBOOK_TREINAMENTO)
-
-### 6.1 Pré-requisitos
-
-Para executar o treinamento, são necessários:
-
-- Conta Google para utilização do Colab.
-- Acesso à internet.
-- Acesso à base pública B2W-Reviews01.
-- GPU disponibilizada pelo Google Colab, preferencialmente NVIDIA Tesla T4.
-
-A disponibilidade de GPU depende dos limites e recursos disponibilizados pelo Colab.
-
-### 6.2 Acessar o notebook
-
-1. Acesse o repositório GitHub.
-2. Abra o diretório `notebooks`.
-3. Selecione `TDE_Analise_Sentimentos.ipynb`.
-4. Clique no botão de abertura pelo Google Colab.
-5. Salve uma cópia do notebook no seu Google Drive.
-
-### 6.3 Configurar o ambiente
-
-No Google Colab, acesse:
-
-**Ambiente de execução → Alterar tipo de ambiente de execução**
-
-Selecione GPU como acelerador de hardware, quando disponível.
-
-Execute as células iniciais para verificar o PyTorch, instalar as dependências e configurar os diretórios utilizados durante o experimento.
-
-### 6.4 Obter e carregar a base
-
-O notebook permite utilizar a base no formato XLSX, armazenada no Google Drive, ou a versão CSV disponibilizada na fonte pública.
-
-Para reprodução por terceiros, utilize a versão CSV oficial.
-
-A leitura deve considerar:
-
-- Delimitador: ponto e vírgula (`;`).
-- Qualificador de texto: aspas duplas (`"`).
-- Colunas: `review_text` e `overall_rating`.
-
-Após o carregamento, o notebook realiza a validação da estrutura e da quantidade de registros.
-
-### 6.5 Executar a preparação dos dados
-
-Execute as células na sequência apresentada no notebook.
-
-O processamento contempla:
-
-1. Remoção de comentários ausentes ou vazios.
-2. Validação das notas.
-3. Identificação de textos associados a classificações conflitantes.
-4. Remoção de duplicações.
-5. Conversão das notas em categorias de sentimento.
-6. Subamostragem para balanceamento das classes.
-7. Divisão estratificada dos conjuntos.
-
-No experimento realizado, foram obtidos:
-
-| Etapa | Registros |
-|---|---:|
-| Base original | 132.373 |
-| Após remoção de comentários vazios | 129.098 |
-| Após tratamento de duplicações e conflitos | 126.675 |
-| Amostra balanceada | 24.000 |
-
-A amostra balanceada foi dividida da seguinte forma:
-
-| Conjunto | Percentual | Registros |
+| Sentimento | Quantidade | Percentual |
 |---|---:|---:|
-| Treinamento | 70% | 16.800 |
-| Validação | 15% | 3.600 |
-| Teste | 15% | 3.600 |
+| Negativo | 32.593 | 25,73% |
+| Neutro | 15.839 | 12,50% |
+| Positivo | 78.243 | 61,77% |
+| **Total** | **126.675** | **100,00%** |
 
-### 6.6 Executar o treinamento
+Para reduzir o desequilíbrio entre as categorias, foi aplicada subamostragem aleatória, selecionando 8.000 avaliações de cada classe, com semente aleatória 42.
 
-Após a preparação dos dados, o notebook realiza o carregamento do tokenizer e do BERTimbau Base.
+A amostra final totalizou 24.000 registros, divididos de forma estratificada:
 
-Modelo utilizado:
+| Conjunto | Quantidade | Percentual |
+|---|---:|---:|
+| Treinamento | 16.800 | 70% |
+| Validação | 3.600 | 15% |
+| Teste | 3.600 | 15% |
+| **Total** | **24.000** | **100%** |
+
+## 6. Arquitetura e configuração do modelo
+
+Foi utilizado o **BERTimbau Base**, identificado pelo checkpoint:
 
 `neuralmind/bert-base-portuguese-cased`
 
-Configurações do experimento:
+O BERTimbau é baseado na arquitetura BERT e foi pré-treinado para o português brasileiro. O modelo utiliza representações contextuais bidirecionais, permitindo considerar as relações entre as palavras durante o processamento textual.
 
-| Parâmetro | Valor |
-|---|---:|
+Para a tarefa de classificação, foi utilizada a classe `AutoModelForSequenceClassification`, configurada para três categorias.
+
+Os comentários foram processados pelo tokenizador correspondente, com as seguintes configurações:
+
+| Parâmetro | Configuração |
+|---|---|
 | Modelo | BERTimbau Base |
+| Checkpoint | `neuralmind/bert-base-portuguese-cased` |
+| Classes de saída | 3 |
+| Comprimento máximo | 128 tokens |
+| Padding | Ativado |
+| Truncation | Ativado |
+
+### 6.1 Configurações de treinamento
+
+O treinamento foi realizado no Google Colab, utilizando uma GPU NVIDIA Tesla T4.
+
+| Parâmetro | Configuração |
+|---|---|
 | Épocas | 2 |
 | Batch size | 8 |
-| Learning rate | 0,00002 |
-| Comprimento máximo | 128 tokens |
+| Taxa de aprendizado | 0,00002 (2 × 10⁻⁵) |
 | Otimizador | AdamW |
+| Gradient clipping | 1,0 |
+| Ambiente de treinamento | Google Colab |
+| Acelerador | NVIDIA Tesla T4 |
 
-Para reproduzir o treinamento, verifique se a execução dessa etapa está habilitada no notebook e execute sua célula correspondente.
+Ao final de cada época, o modelo foi avaliado no conjunto de validação. A segunda época apresentou o melhor F1-score macro e foi selecionada para a avaliação final.
 
-O treinamento exige processamento computacional significativo. Caso não haja GPU disponível no Colab, recomenda-se aguardar a disponibilização do recurso, em vez de executar o treinamento completo na CPU.
+Os pesos e os arquivos do tokenizador foram salvos para utilização posterior, sem necessidade de repetir o treinamento.
 
-### 6.7 Avaliar o modelo
+## 7. Reprodução do treinamento no Google Colab
 
-Após o treinamento, o notebook realiza a avaliação utilizando o conjunto de teste.
+O desenvolvimento, o processamento dos dados e o treinamento podem ser reproduzidos pelo notebook principal:
 
-São calculadas as métricas:
+**Notebook de desenvolvimento e treinamento:** [https://colab.research.google.com/drive/11lMuvw_Z2j-pBSuHa1gby1trFn6W22yZ?usp=sharing]
 
-- Acurácia.
-- Precisão.
-- Recall.
-- F1-score.
-- Matriz de confusão.
+Para reproduzir o experimento:
 
-Os resultados são apresentados em tabelas e gráficos, permitindo analisar o desempenho geral e individual de cada classe.
+1. Acesse o repositório do projeto no GitHub.
+2. Abra o arquivo `notebooks/TDE_Analise_Sentimentos.ipynb` no Google Colab.
+3. Configure o ambiente de execução para utilizar GPU.
+4. Execute as células iniciais para instalação das dependências e configuração dos diretórios.
+5. Disponibilize o arquivo XLSX da base B2W-Reviews01 no local configurado pelo notebook.
+6. Execute as etapas de inspeção, limpeza e preparação dos dados.
+7. Realize a construção dos rótulos, o balanceamento e a divisão estratificada.
+8. Carregue o tokenizador e o modelo BERTimbau Base.
+9. Execute o ajuste fino durante duas épocas.
+10. Realize a avaliação no conjunto de teste e gere as métricas e a matriz de confusão.
+11. Salve os arquivos do modelo treinado e os resultados obtidos.
 
-O modelo selecionado, o tokenizer e os resultados são armazenados para utilização posterior.
+O experimento original utilizou 24.000 registros, distribuídos entre treinamento, validação e teste conforme apresentado na Seção 5.3.
 
-**Observação:** devido à natureza do treinamento, podem ocorrer pequenas variações nos resultados ao repetir o experimento.
+A reprodução pode apresentar pequenas variações nos resultados em função da aleatoriedade inerente ao treinamento.
 
-## 7. Testar o modelo treinado
+## 8. Demonstração de inferência no Google Colab
 
-Para utilizar o modelo sem executar novamente o treinamento, está disponível um notebook independente:
+Para utilizar o modelo já treinado sem repetir o processo de treinamento, está disponível um notebook específico para demonstração.
 
-**`Demo_Inferencia.ipynb`**
+**Notebook de demonstração:** [https://colab.research.google.com/drive/1eEWLx649ThtICwXsfL5yqrq5eck59C0b?usp=sharing]
 
-[![Abrir demonstração no Google Colab](https://colab.research.google.com/assets/colab-badge.svg)](URL_NOTEBOOK_DEMO)
+O notebook realiza o download dos arquivos do modelo armazenados no Google Drive, carrega o tokenizador e os pesos da rede neural e disponibiliza a classificação de novos comentários.
 
-### 7.1 Carregar o modelo
+A execução consiste em:
 
-O notebook realiza o download dos arquivos do BERTimbau ajustado por meio de um link público do Google Drive.
+1. Abrir o notebook `Demo_Inferencia.ipynb` no Google Colab.
+2. Executar as células de instalação das dependências.
+3. Realizar o download dos arquivos do modelo.
+4. Carregar o BERTimbau e o tokenizador.
+5. Informar um comentário de consumidor.
+6. Executar a inferência e visualizar a classe prevista e as pontuações correspondentes.
 
-Pasta do modelo:
+A demonstração utiliza CPU e não necessita da base original nem de GPU.
 
-[**Acessar o modelo treinado**](URL_PASTA_MODELO_GOOGLE_DRIVE)
+**Acesso aos arquivos do modelo treinado:** [https://drive.google.com/drive/folders/1NJydoiG5IYnF9668Ngu8u-kc04LUd_W3?usp=sharing]
 
-Os arquivos necessários são:
+## 9. Execução local no Visual Studio Code
 
-- `config.json`
-- `model.safetensors`
-- `tokenizer.json`
-- `tokenizer_config.json`
+O projeto também disponibiliza o script `src/predict.py`, que permite realizar a classificação de novos comentários diretamente no ambiente local, utilizando o modelo BERTimbau previamente treinado.
 
-### 7.2 Executar a inferência
+Essa execução corresponde exclusivamente à etapa de inferência, não exigindo novo treinamento ou acesso à base de dados original.
 
-Após carregar o modelo e o tokenizer:
+### 9.1 Pré-requisitos
 
-1. Execute as células do notebook em ordem.
-2. Localize a célula de entrada de comentários.
-3. Insira uma avaliação de consumidor.
-4. Execute a classificação.
-5. Consulte o sentimento previsto e as pontuações das três classes.
+Antes de iniciar, é necessário possuir:
 
-A demonstração utiliza CPU, não exige a base original e não realiza novo treinamento.
+- Python instalado;
+- Visual Studio Code;
+- Git instalado;
+- Repositório do projeto clonado no computador;
+- Arquivos do modelo treinado, disponibilizados no Google Drive.
 
-### 7.3 Exemplo de utilização
+O ambiente local utilizado no desenvolvimento foi configurado com Python 3.14.3 e ambiente virtual, utilizando execução em CPU.
 
-**Entrada:**
+### 9.2 Clonagem do repositório
 
-"O produto chegou rapidamente e superou minhas expectativas!"
-
-**Resultado obtido no experimento:**
-
-- Sentimento: Positivo.
-- Pontuação para negativo: 0,21%.
-- Pontuação para neutro: 4,24%.
-- Pontuação para positivo: 95,55%.
-
-As pontuações representam a saída da função Softmax, não probabilidades calibradas de acerto.
-
-## 8. Execução local pelo Visual Studio Code
-
-Também está disponível o script `src/predict.py`, que permite utilizar o modelo treinado diretamente pelo terminal.
-
-Essa modalidade utiliza os arquivos do modelo armazenados localmente e não realiza treinamento.
-
-### 8.1 Clonar o repositório
-
-No terminal, execute:
+No terminal PowerShell, execute:
 
 ```powershell
-git clone URL_REPOSITORIO
+git clone https://github.com/saravictoriaa/analise-sentimentos-consumidores
 cd analise-sentimentos-consumidores
 ```
 
-### 8.2 Criar o ambiente virtual
+### 9.3 Configuração do ambiente virtual
+
+Crie o ambiente virtual:
 
 ```powershell
 py -m venv .venv
 ```
 
-Ativar no Windows:
+Ative o ambiente:
 
 ```powershell
 .venv\Scripts\Activate.ps1
 ```
 
-### 8.3 Instalar as dependências
-
-Atualize o instalador:
+Atualize o gerenciador de pacotes:
 
 ```powershell
 python -m pip install --upgrade pip
 ```
 
-Instale o PyTorch para CPU:
+### 9.4 Instalação das dependências
 
-```powershell
-python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-```
-
-Instale as demais bibliotecas:
+Com o ambiente virtual ativado, instale as bibliotecas descritas em `requirements.txt`:
 
 ```powershell
 python -m pip install -r requirements.txt
 ```
 
-### 8.4 Disponibilizar o modelo localmente
+Caso o PyTorch não esteja incluído no arquivo de dependências, instale uma versão compatível com o ambiente. Para uma instalação em CPU no Windows, pode ser utilizada a distribuição correspondente disponível no site oficial do PyTorch.
 
-Baixe os arquivos da pasta compartilhada do Google Drive e coloque-os no seguinte diretório:
+### 9.5 Obtenção e organização do modelo
+
+Acesse o link do Google Drive disponibilizado na Seção 8 e baixe os seguintes arquivos:
+
+- `config.json`
+- `model.safetensors`
+- `tokenizer_config.json`
+- `tokenizer.json`
+
+Na raiz do projeto, crie a seguinte estrutura:
 
 ```text
 analise-sentimentos-consumidores/
 │
-└── models/
-    └── bertimbau-sentimentos/
-        ├── config.json
-        ├── model.safetensors
-        ├── tokenizer.json
-        └── tokenizer_config.json
+├── models/
+│   └── bertimbau-sentimentos/
+│       ├── config.json
+│       ├── model.safetensors
+│       ├── tokenizer_config.json
+│       └── tokenizer.json
+│
+├── src/
+│   └── predict.py
+│
+├── requirements.txt
+└── README.md
 ```
 
-A pasta `models/` não é enviada ao GitHub devido ao tamanho dos pesos do modelo.
+Os quatro arquivos devem estar diretamente dentro de `models/bertimbau-sentimentos/`, respeitando seus nomes originais.
 
-### 8.5 Executar a classificação
+### 9.6 Execução do classificador
 
-Com o ambiente virtual ativado e os arquivos do modelo disponíveis, execute:
+Com os arquivos organizados e as dependências instaladas, execute o comando abaixo no terminal, a partir da raiz do projeto:
 
 ```powershell
 python -m src.predict
 ```
 
-O programa solicitará um comentário e apresentará a classificação e as pontuações correspondentes.
+O programa carregará os pesos do modelo e o tokenizador armazenados localmente. Em seguida, permitirá informar um comentário de consumidor e apresentará a classificação prevista em uma das três categorias:
 
-Para encerrar a execução, digite `sair`.
+- Negativo;
+- Neutro;
+- Positivo.
 
-A execução local utiliza CPU e depende da memória disponível no equipamento.
+Também serão exibidas as pontuações correspondentes a cada categoria, calculadas a partir da saída da função softmax.
 
-## 9. Resultados
+**Observações:**
 
-No conjunto de teste, composto por 3.600 avaliações, o modelo apresentou:
+- A execução local utiliza o modelo previamente treinado, sem necessidade de repetir o ajuste fino.
+- Não é necessário utilizar GPU nem carregar a base B2W-Reviews01 para realizar inferências.
+- Os arquivos do modelo devem ser obtidos pelo link do Google Drive indicado na Seção 8.
+- O diretório `models/` deve permanecer local e não precisa ser enviado ao repositório GitHub.
+
+## 10. Resultados obtidos
+
+Após o treinamento e a avaliação no conjunto de teste, composto por 3.600 comentários, o modelo apresentou os seguintes resultados:
 
 | Métrica | Resultado |
 |---|---:|
 | Acurácia | 77,50% |
-| Precisão macro | 77,09% |
-| Recall macro | 77,50% |
-| F1-score macro | 77,18% |
+| Precisão macro | 0,7709 |
+| Recall macro | 0,7750 |
+| F1-score macro | 0,7718 |
 
-### Desempenho por classe
+### 10.1 Desempenho por categoria
 
 | Classe | Precisão | Recall | F1-score |
 |---|---:|---:|---:|
-| Negativo | 82,80% | 88,25% | 85,44% |
-| Neutro | 69,85% | 62,17% | 65,78% |
-| Positivo | 78,61% | 82,08% | 80,31% |
+| Negativo | 0,8280 | 0,8825 | 0,8544 |
+| Neutro | 0,6985 | 0,6217 | 0,6578 |
+| Positivo | 0,7861 | 0,8208 | 0,8031 |
 
-### Visualizações
+A classe negativa apresentou o melhor F1-score, enquanto a classe neutra apresentou maior dificuldade de identificação.
 
-**Distribuição das classes após limpeza**
+### 10.2 Arquivos de resultados
 
-![Distribuição das classes](results/distribuicao_classes_limpa.png)
+Os resultados gerados durante os experimentos estão disponíveis no diretório `results/`:
 
-**Evolução da perda durante o treinamento**
+- `distribuicao_classes_limpa.png`: distribuição das categorias após a limpeza.
+- `perda_treinamento.png`: evolução da perda durante o treinamento.
+- `desempenho_validacao.png`: evolução da acurácia e do F1-score macro na validação.
+- `matriz_confusao.png`: distribuição dos acertos e erros do classificador.
+- `metricas_finais.json`: métricas finais da avaliação.
+- `relatorio_classificacao.txt`: relatório de classificação por categoria.
 
-![Perda do treinamento](results/perda_treinamento.png)
+## 11. Limitações do projeto
 
-**Desempenho durante a validação**
+Os resultados devem ser interpretados considerando algumas limitações metodológicas:
 
-![Desempenho da validação](results/desempenho_validacao.png)
+- **Rotulagem indireta:** as categorias foram construídas a partir das notas atribuídas aos produtos, sem anotação manual dos sentimentos expressos nos comentários.
+- **Balanceamento:** a subamostragem reduziu a representação da frequência natural das classes na base original.
+- **Origem dos dados:** as avaliações pertencem a uma única plataforma e a um período específico.
+- **Comprimento das sequências:** o limite de 128 tokens pode ocasionar o truncamento de comentários extensos.
+- **Configuração experimental:** o treinamento foi realizado durante duas épocas e com uma única configuração de hiperparâmetros, sem comparação com modelos tradicionais ou validação cruzada.
 
-**Matriz de confusão**
+Essas limitações delimitam o alcance dos resultados e indicam possibilidades de aperfeiçoamento do modelo.
 
-![Matriz de confusão](results/matriz_confusao.png)
-
-## 10. Limitações
-
-A classificação dos sentimentos foi construída a partir das notas atribuídas pelos consumidores. Portanto, as categorias representam uma aproximação do sentimento e não classificações independentes realizadas por especialistas.
-
-A classe neutra apresentou maior dificuldade de identificação, devido à diversidade de opiniões presentes nas avaliações de três estrelas.
-
-O balanceamento também alterou a distribuição original das classes, e os resultados não devem ser generalizados automaticamente para outras plataformas, períodos ou populações.
-
-Além disso, o experimento utilizou duas épocas e uma única configuração de hiperparâmetros, sem comparação com outros classificadores.
-
-## 11. Integrantes
-
-Trabalho desenvolvido em grupo por:
+## 12. Integrantes
 
 - Alexandre Kauê Lima Amorim
 - Jó Brandão Pimentel
 - Phellipe Duarte Araújo
 - Sara Victória da Costa Silva
 
-**Instituição:** Centro Universitário de Ciências e Tecnologia do Maranhão (UNIFACEMA).
-
-**Curso:** Análise e Desenvolvimento de Sistemas.
-
-**Unidade curricular:** Fundamentos de Ciência de Dados.
-
-**Professor:** Nayron Morais de Almeida.
-
-## 12. Referências
+## 13. Referências
 
 DEVLIN, Jacob; CHANG, Ming-Wei; LEE, Kenton; TOUTANOVA, Kristina. BERT: pre-training of deep bidirectional transformers for language understanding. In: CONFERENCE OF THE NORTH AMERICAN CHAPTER OF THE ASSOCIATION FOR COMPUTATIONAL LINGUISTICS: HUMAN LANGUAGE TECHNOLOGIES, 2019, Minneapolis. Proceedings [...]. Minneapolis: Association for Computational Linguistics, 2019. p. 4171–4186. DOI: https://doi.org/10.18653/v1/N19-1423.
 
@@ -413,8 +394,4 @@ HUGGING FACE. Text classification. Transformers documentation. Disponível em: h
 
 REAL, Livy; OSHIRO, Marcio; MAFRA, Alexandre. B2W-Reviews01: an open product reviews corpus. In: SYMPOSIUM IN INFORMATION AND HUMAN LANGUAGE TECHNOLOGY (STIL), 12., 2019. Proceedings [...]. 2019. Disponível em: https://github.com/americanas-tech/b2w-reviews01.
 
-SOUZA, Fábio; NOGUEIRA, Rodrigo; LOTUFO, Roberto A. BERTimbau: pretrained BERT models for Brazilian Portuguese. In: CERRI, Ricardo; PRATI, Ronaldo C. (ed.). Intelligent systems: 9th Brazilian Conference, BRACIS 2020. Cham: Springer, 2020. p. 403–417. DOI: https://doi.org/10.1007/978-3-030-61377-8_28.
-
----
-
-**Licença da base:** B2W-Reviews01, CC BY-NC-SA 4.0. Consulte as condições de utilização e redistribuição no repositório de origem.
+SOUZA, Fábio; NOGUEIRA, Rodrigo; LOTUFO, Roberto A. BERTimbau: pretrained BERT models for Brazilian Portuguese. In: CERRI, Ricardo; PRATI, Ronaldo C. (ed.). Intelligent systems: 9th Brazilian Conference, BRACIS 2020. Cham: Springer, 2020. p. 403–417. (Lecture Notes in Computer Science, v. 12319). DOI: https://doi.org/10.1007/978-3-030-61377-8_28.
